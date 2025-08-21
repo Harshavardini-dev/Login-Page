@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Login</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Inter, Arial, sans-serif;
+      background: #000; /* 🔹 Dark background */
+      color: #f1f5f9;    /* light text */
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+    .card {
+      width: 100%;
+      max-width: 420px;
+      background: #111; /* 🔹 Slightly lighter black for contrast */
+      border-radius: 20px;
+      padding: 28px;
+      box-shadow: 0 10px 30px rgba(0,0,0,.6);
+    }
+    h1 { margin: 0 0 8px; font-size: 1.6rem; color: #fff; text-align: center; }
+    p.sub { margin: 0 0 22px; color: #94a3b8; font-size: .95rem; }
+    label { display: block; font-size: .9rem; margin: 14px 0 6px; color: #e2e8f0; }
+    input {
+      width: 95%; padding: 12px 14px; border-radius: 12px; border: 1px solid #334155;
+      background: #0b1220; color: #f8fafc; outline: none; font-size: 1rem;
+    }
+    input:focus { border-color: #6366f1; box-shadow: 0 0 0 3px rgba(99,102,241,.3); }
+    .error { color: #ef4444; font-size: .85rem; min-height: 18px; margin-top: 6px; }
+    .actions { margin-top: 18px; display: flex; gap: 10px; align-items: center; }
+    
+
+    button {
+      border: none; cursor: pointer; padding: 12px 16px; border-radius: 14px; font-weight: 600;
+      background: linear-gradient(135deg, #4f46e5, #6366f1); color: white; width: 100%;
+    }
+    .toggle {
+      position: absolute; right: 8px; top: 36px; font-size: .83rem; cursor: pointer; user-select: none; color: #94a3b8;
+    }
+    .small { margin-top: 14px; font-size: .8rem; color: #94a3b8; }
+    .forgot-box {
+      margin-top: 10px; font-size: .85rem; text-align: left;
+    }
+    .forgot-box a {
+      color: #60a5fa; text-decoration: none; cursor: pointer;
+    }
+    .forgot-box a:hover { text-decoration: underline; }
+
+    /* Google button */
+    .google-btn {
+      margin-top: 14px;
+      display: flex; align-items: center; justify-content: center;
+      gap: 10px;
+      width: 100%;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      background: #1e293b; /* dark gray */
+      padding: 12px;
+      cursor: pointer;
+      font-weight: 500;
+      color: #f8fafc;
+    }
+    .google-btn img {
+      width: 20px; height: 20px;
+    }
+    .google-btn:hover {
+      background: #334155;
+    }
+  </style>
+</head>
+<body>
+  <main class="card" role="main">
+    <h1>LOGIN</h1>
+      <form id="loginForm" novalidate>
+      <!-- Username -->
+      <div class="row">
+        <label for="username">Username</label>
+        <input
+          id="username"
+          name="username"
+          type="text"
+          autocomplete="username"
+          required
+          placeholder="e.g., johndoe or john@example.com"
+        />
+        <div id="userError" class="error" aria-live="polite"></div>
+      </div>
+
+      <!-- Password -->
+      <div class="row" style="position: relative;">
+        <label for="password">Password</label>
+        <input
+          id="password"
+          name="password"
+          type="password"
+          autocomplete="current-password"
+          required
+          maxlength="8"
+          placeholder="Your password"
+        />
+        <span id="togglePw" class="toggle" role="button">Show</span>
+        <div id="passError" class="error" aria-live="polite"></div>
+      </div>
+
+      <div class="actions">
+        <button type="submit" id="loginBtn">Log In</button>
+      </div>
+
+      <!-- Forgot password under login button -->
+      <div class="forgot-box">
+        <a href="#" id="forgotLink">Forgot password?</a>
+      </div>
+
+      <!-- Continue with Google -->
+      <button type="button" class="google-btn" id="googleBtn">
+        <img src="https://www.gstatic.com/images/branding/product/1x/gsa_512dp.png" alt="Google logo" />
+        Continue with Google
+      </button>
+
+      <p class="small">By continuing, you agree to our Terms & Privacy Policy.</p>
+    </form>
+  </main>
+
+  <script>
+    const form = document.getElementById('loginForm');
+    const user = document.getElementById('username');
+    const pass = document.getElementById('password');
+    const userError = document.getElementById('userError');
+    const passError = document.getElementById('passError');
+    const togglePw = document.getElementById('togglePw');
+    const forgotLink = document.getElementById('forgotLink');
+    const googleBtn = document.getElementById('googleBtn');
+
+    // Password regex: 1 uppercase, 1 lowercase, 1 number, 1 special char, max 8 chars
+    const PASS_REGEX = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{1,8}$/;
+
+    function validateUsername() {
+      const value = user.value.trim();
+      let message = '';
+      if (!value) message = 'Username is required.';
+      user.setCustomValidity(message);
+      userError.textContent = message;
+      return !message;
+    }
+
+    function validatePassword() {
+      const value = pass.value;
+      let message = '';
+      if (!value) {
+        message = 'Password is required.';
+      } else if (!PASS_REGEX.test(value)) {
+        message = 'Password must have 1 uppercase, 1 lowercase, 1 number, 1 special char, max 8 chars.';
+      }
+      pass.setCustomValidity(message);
+      passError.textContent = message;
+      return !message;
+    }
+
+    user.addEventListener('input', validateUsername);
+    pass.addEventListener('input', validatePassword);
+
+    // Toggle show/hide password
+    togglePw.addEventListener('click', () => {
+      const isHidden = pass.type === 'password';
+      pass.type = isHidden ? 'text' : 'password';
+      togglePw.textContent = isHidden ? 'Hide' : 'Show';
+    });
+
+    // Forgot password click
+    forgotLink.addEventListener('click', (e) => {
+      e.preventDefault();
+      alert('Redirecting to password recovery...');
+    });
+
+    // Google button click
+    googleBtn.addEventListener('click', () => {
+      alert('Google Sign-In clicked (integrate Google OAuth here).');
+    });
+
+    // On submit
+    form.addEventListener('submit', (e) => {
+      const okUser = validateUsername();
+      const okPass = validatePassword();
+      if (!okUser || !okPass) {
+        e.preventDefault();
+        return;
+      }
+      e.preventDefault();
+      alert('Login submitted ✔️ (replace with backend auth).');
+    });
+  </script>
+</body>
+</html>
